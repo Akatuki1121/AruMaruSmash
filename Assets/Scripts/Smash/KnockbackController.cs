@@ -232,6 +232,9 @@ public class KnockbackController : MonoBehaviour
     public void ApplyUpwardBounce(float upForce)
     {
         PlayHitSound();
+        // 落下で蓄積した縦速度を引き継ぐと、発射直後の縦速度が初速とずれて放物線にならない。
+        // 吹っ飛びの開始時点で縦の落下分をリセットし、初速どおりの弾道にする
+        gravityVelocity.y = 0f;
         upwardKnockbackVelocity = upForce;
 
         knockedBackTimer = KNOCKED_BACK_DURATION;
