@@ -25,11 +25,7 @@ public class AudioManager : MonoBehaviour
     // セット
     public void SetBGM(float volume)
     {
-        float db = Mathf.Log10(volume) * DECIBEL_FACTOR;
-
-        bool success = audioMixer.SetFloat("BGMVolume", db);
-
-        Debug.Log($"音量：{volume} / dB：{db} / 成功：{success}");
+        audioMixer.SetFloat("BGMVolume", Mathf.Log10(volume) * DECIBEL_FACTOR);
     }
 
     public void SetSE(float volume)
