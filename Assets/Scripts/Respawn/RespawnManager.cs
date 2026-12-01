@@ -20,6 +20,9 @@ public class RespawnManager: MonoBehaviour
     [Tooltip("無敵中の点滅の切り替え間隔（秒）")]
     public float blinkInterval = 0.1f;
 
+    [Header("ゲームエリア")]
+    [SerializeField] private CapsuleCollider safeZone;
+
     // 復活地点の床を探すレイの設定
     private const string GROUND_TAG = "Ground";
     private const float GROUND_RAY_HEIGHT = 50f;       // 復活地点より上から撃つ
@@ -39,8 +42,27 @@ public class RespawnManager: MonoBehaviour
             Respawn(i);
         }
     }
-    void OnTriggerEnter(Collider collider)
+
+    private void OnTriggerExit(Collider collider)
     {
+        TopDownPlayerMove player =
+            collider.GetComponentInParent<TopDownPlayerMove>();
+
+        if (player != null)
+        {
+            // 出現演出中は無視
+            if (player.IsEmerging) return;
+
+            // プレイヤーの中心座標
+            Vector3 position = player.transform.position;
+
+            // 生存エリア内なら死亡させない
+            if (safeZone.ClosestPoint(position) == position)
+            {
+                return;
+            }
+        }
+
         DeathPlayer(collider);
     }
 

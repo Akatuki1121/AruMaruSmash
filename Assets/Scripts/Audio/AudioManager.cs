@@ -25,13 +25,14 @@ public class AudioManager : MonoBehaviour
     // ÉZÉbÉg
     public void SetBGM(float volume)
     {
+        volume = Mathf.Clamp(volume, 0.0001f, 1f);
         audioMixer.SetFloat("BGMVolume", Mathf.Log10(volume) * DECIBEL_FACTOR);
     }
 
     public void SetSE(float volume)
     {
+        volume = Mathf.Clamp(volume, 0.0001f, 1f);
         audioMixer.SetFloat("SEVolume", Mathf.Log10(volume) * DECIBEL_FACTOR);
-
     }
 
     // åªç›ÇÃâπó ÇÃéÊìæ
