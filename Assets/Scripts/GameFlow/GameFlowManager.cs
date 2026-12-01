@@ -82,6 +82,8 @@ public class GameFlowManager : MonoBehaviour
         yield return null;   // JoyconManager.Start のスキャンが終わるのを待つ
 
         RegisterConnectedJoycons();
+
+        Change(GameState.Countdown);
     }
 #endif
 
