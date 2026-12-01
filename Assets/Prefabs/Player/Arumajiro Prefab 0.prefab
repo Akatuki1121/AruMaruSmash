@@ -164,11 +164,13 @@ MonoBehaviour:
   groundMoveSpeed: 50
   groundAcceleration: 2.5
   groundDeceleration: 10
+  sharpTurnAngle: 90
   airControlMultiplier: 0
   currentSpeed: 0
   rb: {fileID: 885649622215985095}
   tiltAmount: 0
   joyconIndex: 0
+  tiltZeroAngle: 30
 --- !u!114 &4569837613208632187
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -349,7 +351,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 11a33d805ac992045ac7cab352b2dfea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChargeDashController
-  aimInputMode: 1
+  aimInputMode: 0
   chargeMaxTime: 2.5
   chargeMoveSpeedMultiplier: 0.5
   chargeDeceleration: 15
@@ -362,7 +364,7 @@ MonoBehaviour:
   indicatorColorMax: {r: 1, g: 0.25, b: 0.1, a: 1}
   indicatorMinLength: 1.6
   indicatorMaxLength: 4.5
-  indicatorWidth: 1
+  indicatorWidth: 0.5
   indicatorOutlineColor: {r: 0, g: 0, b: 0, a: 0.75}
   indicatorOutlineWidth: 0.12
 --- !u!1001 &7878903932344301069
