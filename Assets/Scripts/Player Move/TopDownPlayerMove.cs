@@ -53,8 +53,8 @@ public class TopDownPlayerMove : MonoBehaviour
     [Tooltip("手前に傾けた基準角度。この姿勢を入力0として扱う。左Joy-Conは加速度軸に合わせて符号を反転する")]
     public float tiltZeroAngle = 30f;
     private float SignedTiltZeroAngle => joycon != null && joycon.isLeft
-        ? -Mathf.Abs(tiltZeroAngle)
-        : Mathf.Abs(tiltZeroAngle);
+        ? Mathf.Abs(tiltZeroAngle)
+        : -Mathf.Abs(tiltZeroAngle);
     private Joycon joycon; // 接続されているJoy-Con本体への参照
     private string joyconDeviceId; // 最初に取得した Joycon の個体識別子。再接続時に同じ個体を取り直すため
     public Joycon ActiveJoycon => joycon;   // ChargeDashControllerがボタン入力を読むために公開
@@ -219,10 +219,15 @@ public class TopDownPlayerMove : MonoBehaviour
         const float deadZone = 0.1f;
 
         // X/YだけでなくZ軸も使って傾き角を求め、Joy-Conを裏返した場合も角度を判定する
-        float sideAngle = Mathf.Atan2(JoyAccel.x, JoyAccel.z) * Mathf.Rad2Deg;
-        float forwardAngle = Mathf.Atan2(-JoyAccel.y, JoyAccel.z) * Mathf.Rad2Deg;
-        float moveX = Mathf.DeltaAngle(0f, sideAngle) / 90f;
-        float moveZ = Mathf.DeltaAngle(SignedTiltZeroAngle, forwardAngle) / 90f;
+        //float sideAngle = Mathf.Atan2(JoyAccel.x, JoyAccel.z) * Mathf.Rad2Deg;
+        //float forwardAngle = Mathf.Atan2(-JoyAccel.y, JoyAccel.z) * Mathf.Rad2Deg;
+        //float moveX = Mathf.DeltaAngle(0f, sideAngle) / 90f;
+        //float moveZ = Mathf.DeltaAngle(SignedTiltZeroAngle, forwardAngle) / 90f;
+
+        float zeroOffset = Mathf.Sin(tiltZeroAngle * Mathf.Deg2Rad);
+        float moveX = JoyAccel.x;
+        float moveZ = -JoyAccel.y - zeroOffset;
+
         Vector3 inputVector = new(moveX, 0f, moveZ);
         float inputMagnitude = inputVector.magnitude;
         if (inputMagnitude <= deadZone)
