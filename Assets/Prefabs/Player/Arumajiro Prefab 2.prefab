@@ -218,7 +218,7 @@ MonoBehaviour:
   bounceForceMultiplier: 2.5
   upwardForcePerSpeed: 0.6
   minUpwardForce: 1.5
-  maxUpwardForce: 8
+  maxUpwardForce: 13.3
   sameTargetCooldown: 0.4
   wallNormalYThreshold: 0.5
   wallMaxUpwardSpeed: 0

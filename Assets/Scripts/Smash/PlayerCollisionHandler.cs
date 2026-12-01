@@ -38,7 +38,7 @@ public class PlayerCollisionHandler : MonoBehaviour
     public float minUpwardForce = 1.5f;
 
     [Tooltip("上方向初速の最大値（暴れすぎ防止のクランプ）")]
-    public float maxUpwardForce = 8f;
+    public float maxUpwardForce = 13.3f;
 
     [Header("同じ相手との再衝突防止")]
     [Tooltip("同じ相手と衝突した後、この時間内は同じ相手との衝突を無視する（秒）。" +
