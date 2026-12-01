@@ -64,6 +64,11 @@ public class MatchTimer : MonoBehaviour
             ElapsedCountdownSeconds += Time.deltaTime;
             RefreshCountdownText();
 
+            //if(CountdownSeconds <= 0f)
+            //{
+            //    GameFlowManager.Instance?.Request(GameEvent.CountdownFinished);
+            //}
+
             return;
         }
 
