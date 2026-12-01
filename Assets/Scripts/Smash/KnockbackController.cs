@@ -31,6 +31,13 @@ public class KnockbackController : MonoBehaviour
     [Tooltip("吹っ飛ばされて着地するまでの間、重力を何倍にするか。1=通常の重力。上げるほど速く落ちる")]
     public float knockbackGravityMultiplier = 3f;
 
+    [Header("ステージより下での落下")]
+    [Tooltip("ステージより下にいる間の落下の重力を何倍にするか。1=通常の重力。吹っ飛び中かどうかによらず効く")]
+    public float belowStageGravityMultiplier = 3f;
+
+    [Tooltip("中心がこの高さより下にいる間を「ステージより下」とみなす。床に立っている時の中心の高さに合わせる")]
+    public float belowStageCenterHeight = 2.55f;
+
     [Header("旧移動スクリプト用（MoveManagerTest）")]
     [Tooltip("この値以上のノックバック速度が残っている間だけ「空中制御弱体化」とみなす")]
     public float airControlKnockbackThreshold = 0.5f;
@@ -41,6 +48,8 @@ public class KnockbackController : MonoBehaviour
     private float KnockbackLockDuration => knockbackLockDuration;
     private float KnockbackDecaySpeed => knockbackDecaySpeed;
     private float KnockbackGravityMultiplier => knockbackGravityMultiplier;
+    private float BelowStageGravityMultiplier => belowStageGravityMultiplier;
+    private float BelowStageCenterHeight => belowStageCenterHeight;
     private float AirControlKnockbackThreshold => airControlKnockbackThreshold;
 
     private Rigidbody rb;
@@ -158,13 +167,24 @@ public class KnockbackController : MonoBehaviour
             movementVelocity = Vector3.Lerp(movementVelocity, targetMovementVelocity, Mathf.Clamp01(airControl));
         }
 
+        // 中心が、床に立っている時の高さより下にいる間は、ステージ外へ落ちている最中とみなす
+        bool isBelowStage = transform.position.y < BelowStageCenterHeight;
+
         if (applyGravity)
         {
             float gravityMultiplier = IsKnockedBack && !isGrounded ? KnockbackGravityMultiplier : 1f;
+            if (isBelowStage)
+            {
+                // ステージより下では、吹っ飛び中でなくても落下を速くする。
+                // 壁の淵で接地扱いになっている間も、落下速度が溜まっていくようにする
+                gravityMultiplier = Mathf.Max(gravityMultiplier, BelowStageGravityMultiplier);
+            }
             gravityVelocity += Physics.gravity * (gravityMultiplier * Time.fixedDeltaTime);
         }
 
-        if (isGrounded && upwardKnockbackVelocity + gravityVelocity.y <= 0f)
+        // 接地中の縦速度のリセット。ただしステージより下では、淵の上面接触で落下速度が
+        // 消え続けないよう対象外にする（壁の天面に乗った時は従来どおり着地が成立する）
+        if (isGrounded && !isBelowStage && upwardKnockbackVelocity + gravityVelocity.y <= 0f)
         {
             upwardKnockbackVelocity = 0f;
             gravityVelocity.y = 0f;
