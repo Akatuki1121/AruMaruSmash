@@ -170,7 +170,7 @@ MonoBehaviour:
   rb: {fileID: 885649622215985095}
   tiltAmount: 0
   joyconIndex: 1
-  tiltZeroAngle: 30
+  tiltZeroAngle: 10
 --- !u!114 &4569837613208632187
 MonoBehaviour:
   m_ObjectHideFlags: 0

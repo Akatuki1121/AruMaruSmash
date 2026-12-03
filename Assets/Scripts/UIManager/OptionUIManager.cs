@@ -289,15 +289,17 @@ public class OptionUIManager : BaseUIManager
 
         previousDirection = direction;
 
+        if (amount == 0f) return;
+
         if (select == 1)
         {
-            // SEスライダー操作
             SESlider.SliderUpdate(amount);
+            AudioManager.Instance.SetSE(SESlider.GetValue());
         }
         else if (select == 2)
         {
-            // BGMスライダー操作
             BGMSlider.SliderUpdate(amount);
+            AudioManager.Instance.SetBGM(BGMSlider.GetValue());
         }
     }
 

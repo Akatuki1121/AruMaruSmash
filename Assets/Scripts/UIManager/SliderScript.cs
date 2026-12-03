@@ -10,13 +10,15 @@ public class SliderScript : MonoBehaviour
     public void SliderUpdate(float amount)
     {
         slider.value += amount * step;
-
-        AudioManager.Instance.GetBGM();
-        AudioManager.Instance.GetSE();
     }
 
     public void SetValue(float value)
     {
         slider.SetValueWithoutNotify(value);
+    }
+
+    public float GetValue()
+    {
+        return slider.value;
     }
 }
