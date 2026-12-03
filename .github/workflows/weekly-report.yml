@@ -99,6 +99,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           DISCORD_CONFIG: ${{ secrets.DISCORD_CONFIG }}
+          MEMBER_INFO_JSON: ${{ secrets.MEMBER_INFO_JSON }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           script: |
@@ -109,14 +110,15 @@ jobs:
             const repo = context.repo.repo;
 
             // GitHubログイン名 -> 学籍番号・氏名の対応表
-            const memberInfo = {
-              'Akatuki1121': { studentId: '2327004', name: '石田蒼太' },
-              'kuroda-R':    { studentId: '2427030', name: '黒田龍成' },
-              'rinvivi':     { studentId: '2427026', name: '川口りんね' },
-              'Hisu1031':    { studentId: '2427001', name: '会場翔' },
-              'yabamao747':  { studentId: '2427051', name: '張梓恵' },
-              'yano5555':    { studentId: '2427075', name: '矢野朱華' },
-            };
+            // 学籍番号・氏名は公開リポジトリに書かない。リポジトリのシークレット
+            // MEMBER_INFO_JSON に、同じ形のJSONを登録して読み込む。
+            // 例: {"Akatuki1121":{"studentId":"...","name":"..."}, ...}
+            const memberInfoRaw = process.env.MEMBER_INFO_JSON;
+            if (!memberInfoRaw) {
+              core.setFailed('シークレット MEMBER_INFO_JSON が未設定です。Settings > Secrets and variables > Actions で登録してください。');
+              return;
+            }
+            const memberInfo = JSON.parse(memberInfoRaw);
 
             // 対象期間の決め方
             // ・前回の生成実行の時刻から今回の実行まで。ただし作り直しの実行（火曜以外の手動実行）は
