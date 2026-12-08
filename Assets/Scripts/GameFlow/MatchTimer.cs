@@ -24,6 +24,12 @@ public class MatchTimer : MonoBehaviour
     [Tooltip("残り時間を m:ss で表示するテキスト。未設定なら表示しない")]
     public TMP_Text timerText;
 
+    [Header("SE")]
+    [SerializeField] private AudioSource countdownPlayer;
+
+    [Header("BGM")]
+    [SerializeField] private AudioSource bgmPlayer;
+
     /// <summary>試合開始からの経過秒数(Playing 中のみ加算)</summary>
     public float ElapsedSeconds { get; private set; }
 
@@ -49,6 +55,8 @@ public class MatchTimer : MonoBehaviour
 
     private void Start()
     {
+        bgmPlayer?.Stop();
+        countdownPlayer?.Play();
         RefreshText();
     }
 
@@ -64,10 +72,17 @@ public class MatchTimer : MonoBehaviour
             ElapsedCountdownSeconds += Time.deltaTime;
             RefreshCountdownText();
 
-            //if(CountdownSeconds <= 0f)
-            //{
-            //    GameFlowManager.Instance?.Request(GameEvent.CountdownFinished);
-            //}
+            if (CountdownSeconds <= 0f)
+            {
+                GameFlowManager flow = GameFlowManager.Instance;
+
+                if (flow != null &&
+                    flow.Request(GameEvent.CountdownFinished))
+                {
+                    bgmPlayer?.Play();
+                    //countdownPlayer?.Stop();
+                }
+            }
 
             return;
         }
@@ -134,27 +149,28 @@ public class MatchTimer : MonoBehaviour
     }
 
     private void RefreshCountdownText()
+{
+    if (countdownText == null)
     {
-        // カウントダウン表示
-        if (countdownText == null)
-        {
-            return;
-        }
+        return;
+    }
 
-        int seconds = Mathf.CeilToInt(CountdownSeconds);
-        if (seconds == m_shown_countdown_seconds)
-        {
-            if(seconds <= 0)
-            {
-                countdownText.text = string.Empty;
+    int seconds = Mathf.CeilToInt(CountdownSeconds);
 
-                GameFlowManager flow = GameFlowManager.Instance;
-                flow.Request(GameEvent.CountdownFinished);
+    if (seconds == m_shown_countdown_seconds)
+    {
+        return;
+    }
 
-            }
-            return;
-        }
-        m_shown_countdown_seconds = seconds;
+    m_shown_countdown_seconds = seconds;
+
+    if (seconds <= 0)
+    {
+        countdownText.text = string.Empty;
+    }
+    else
+    {
         countdownText.text = seconds.ToString();
     }
+}
 }
