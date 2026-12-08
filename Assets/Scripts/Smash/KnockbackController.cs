@@ -64,6 +64,8 @@ public class KnockbackController : MonoBehaviour
     private Vector3 movementVelocity = Vector3.zero;
     private Vector3 finalVelocity = Vector3.zero;
     private float knockbackLockTimer = 0f;
+    // 一時的に使う減衰速度の上書き。0なら通常の減衰速度を使う
+    private float decaySpeedOverride = 0f;
     private bool hasUpwardVelocityLimit;
     private float requestedMaxUpwardVelocity;
 
@@ -191,13 +193,15 @@ public class KnockbackController : MonoBehaviour
         }
 
         // ノックバック速度の時間減衰（XZ方向のみ。Y方向の落下は重力に任せる）
+        float decaySpeed = decaySpeedOverride > 0f ? decaySpeedOverride : KnockbackDecaySpeed;
         if (knockbackVelocity.sqrMagnitude > 0.01f)
         {
-            knockbackVelocity = Vector3.Lerp(knockbackVelocity, Vector3.zero, Time.fixedDeltaTime * KnockbackDecaySpeed);
+            knockbackVelocity = Vector3.Lerp(knockbackVelocity, Vector3.zero, Time.fixedDeltaTime * decaySpeed);
         }
         else
         {
             knockbackVelocity = Vector3.zero;
+            decaySpeedOverride = 0f;
         }
 
         Vector3 velocity = movementVelocity + knockbackVelocity + gravityVelocity;
@@ -222,6 +226,7 @@ public class KnockbackController : MonoBehaviour
         horizontalForce.y = 0f;
         knockbackVelocity += horizontalForce;
         knockbackLockTimer = KnockbackLockDuration;
+        decaySpeedOverride = 0f;
     }
 
     /// <summary>
@@ -243,6 +248,16 @@ public class KnockbackController : MonoBehaviour
         horizontalVelocity.y = 0f;
         knockbackVelocity = horizontalVelocity;
         knockbackLockTimer = KnockbackLockDuration;
+        decaySpeedOverride = 0f;
+    }
+
+    /// <summary>
+    /// 衝突後の水平速度と、そのノックバック専用の減衰速度を設定する。
+    /// </summary>
+    public void SetCollisionVelocity(Vector3 horizontalVelocity, float decaySpeed)
+    {
+        SetCollisionVelocity(horizontalVelocity);
+        decaySpeedOverride = Mathf.Max(0f, decaySpeed);
     }
 
     /// <summary>
