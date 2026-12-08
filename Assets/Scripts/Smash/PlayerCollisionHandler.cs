@@ -30,6 +30,12 @@ public class PlayerCollisionHandler : MonoBehaviour
     [Tooltip("反発の勢い全体に対する倍率。上げるほど強く飛ばされる")]
     public float bounceForceMultiplier = 1.5f;
 
+    [Tooltip("衝突のノックバックに加える速度。反発の向きはそのままで、この値の分だけ強くなる")]
+    public float bonusKnockbackSpeed = 5f;
+
+    [Tooltip("ボタン加速中の衝突で勝った側のノックバックが収まる速さ。大きいほど早く止まる")]
+    public float winnerKnockbackDecaySpeed = 8f;
+
     [Header("吹っ飛び（上方向）")]
     [Tooltip("衝突の相対速度1あたりに加える上方向初速。上げるほど勢いのある衝突ほど高く浮く")]
     public float upwardForcePerSpeed = 0.6f;
@@ -60,6 +66,8 @@ public class PlayerCollisionHandler : MonoBehaviour
 
     private float AsymmetryFactor => Mathf.Clamp01(asymmetryFactor);
     private float BounceForceMultiplier => bounceForceMultiplier;
+    private float BonusKnockbackSpeed => Mathf.Max(0f, bonusKnockbackSpeed);
+    private float WinnerKnockbackDecaySpeed => Mathf.Max(0f, winnerKnockbackDecaySpeed);
     private float UpwardForcePerSpeed => upwardForcePerSpeed;
     private float MinUpwardForce => minUpwardForce;
     private float MaxUpwardForce => maxUpwardForce;
@@ -266,7 +274,16 @@ public class PlayerCollisionHandler : MonoBehaviour
         Vector3 winnerResult = winnerVel + (normal * ((loserN - winnerN) * bounceMultiplier));
         Vector3 loserResult = loserVel + (normal * ((winnerN - loserN) * bounceMultiplier));
 
-        winner.knockbackController.SetCollisionVelocity(winnerResult);
+        // 敗者の反発に、ボーナス分を足す
+        Vector3 loserDelta = loserResult - loserVel;
+        if (loserDelta.sqrMagnitude > 0.0001f) loserResult += loserDelta.normalized * a.BonusKnockbackSpeed;
+
+        // 勝者は反転させず、相手へ向かう向きの速度を0までに止める
+        Vector3 winnerToward = winner == b ? -normal : normal;
+        float winnerTowardSpeed = Vector3.Dot(winnerResult, winnerToward);
+        if (winnerTowardSpeed < 0f) winnerResult -= winnerToward * winnerTowardSpeed;
+
+        winner.knockbackController.SetCollisionVelocity(winnerResult, a.WinnerKnockbackDecaySpeed);
         loser.knockbackController.SetCollisionVelocity(loserResult);
 
         float closingSpeed = Mathf.Abs(Vector3.Dot(velA, normal) - Vector3.Dot(velB, normal));
@@ -338,8 +355,13 @@ public class PlayerCollisionHandler : MonoBehaviour
         Vector3 resultVelA = velA_t + (normal * newVelA_n);
         Vector3 resultVelB = velB_t + (normal * newVelB_n);
 
-        a.knockbackController.ApplyKnockback((resultVelA - velA) * a.BounceForceMultiplier);
-        b.knockbackController.ApplyKnockback((resultVelB - velB) * a.BounceForceMultiplier);
+        // 反発の向きに、そのままボーナス分を足す
+        Vector3 knockbackA = (resultVelA - velA) * a.BounceForceMultiplier;
+        Vector3 knockbackB = (resultVelB - velB) * a.BounceForceMultiplier;
+        if (knockbackA.sqrMagnitude > 0.0001f) knockbackA += knockbackA.normalized * a.BonusKnockbackSpeed;
+        if (knockbackB.sqrMagnitude > 0.0001f) knockbackB += knockbackB.normalized * a.BonusKnockbackSpeed;
+        a.knockbackController.ApplyKnockback(knockbackA);
+        b.knockbackController.ApplyKnockback(knockbackB);
 
         // お互いに押し合った扱い。どちらが先に落ちても、直前に触れた相手が「落とした」側になる
         MatchStats.RegisterHit(a.PlayerId, b.PlayerId);
