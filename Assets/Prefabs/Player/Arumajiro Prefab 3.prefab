@@ -200,6 +200,8 @@ MonoBehaviour:
   knockbackLockDuration: 1
   knockbackDecaySpeed: 4
   knockbackGravityMultiplier: 3
+  belowStageGravityMultiplier: 3
+  belowStageCenterHeight: 2.55
   airControlKnockbackThreshold: 0.5
   HitSound: {fileID: 8300000, guid: da6422587b468cf4a90837e96914ce47, type: 3}
 --- !u!114 &1104409793882261765
@@ -216,6 +218,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCollisionHandler
   asymmetryFactor: 0
   bounceForceMultiplier: 2.5
+  bonusKnockbackSpeed: 10
   upwardForcePerSpeed: 0.6
   minUpwardForce: 1.5
   maxUpwardForce: 13.3
