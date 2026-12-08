@@ -38,6 +38,12 @@ public class OptionUIManager : BaseUIManager
     [SerializeField] private float pressDuration = 0.15f;
     [SerializeField] private float scaleSpeed = 12f;
 
+    [Header("スライダー長押し")]
+    [SerializeField] private float firstRepeatDelay = 0.4f;
+    [SerializeField] private float repeatInterval = 0.1f;
+
+    private float repeatTimer; // 長押し用
+
     private ButtonManager button;
 
     private const int MAX_V_SELECT = 3;
@@ -268,38 +274,53 @@ public class OptionUIManager : BaseUIManager
     {
         UIInputDirection direction = GetStick();
 
-
-        float amount = 0f;
-
-        // スティックを倒した瞬間だけ選択変更
-        if (direction != UIInputDirection.None &&
-            previousDirection == UIInputDirection.None)
+        if (direction == UIInputDirection.None)
         {
-            switch (direction)
+            repeatTimer = 0f;
+        }
+        else
+        {
+            repeatTimer -= Time.unscaledDeltaTime;
+
+            float amount = 0f;
+
+            if (direction != previousDirection || repeatTimer <= 0f)
             {
-                case UIInputDirection.Left:
-                    amount = -1f;
-                    break;
+                switch (direction)
+                {
+                    case UIInputDirection.Left:
+                        amount = -1f;
+                        break;
 
-                case UIInputDirection.Right:
-                    amount = 1f;
-                    break;
+                    case UIInputDirection.Right:
+                        amount = 1f;
+                        break;
+                }
+
+                // 長押しの待機時間を設定
+                repeatTimer = direction != previousDirection
+                    ? firstRepeatDelay
+                    : repeatInterval;
             }
-        }
 
-        previousDirection = direction;
+            if (direction == UIInputDirection.None)
+            {
+                repeatTimer = 0f;
+                previousDirection = UIInputDirection.None;
+            }
 
-        if (amount == 0f) return;
+            if (amount == 0f) return;
 
-        if (select == 1)
-        {
-            SESlider.SliderUpdate(amount);
-            AudioManager.Instance.SetSE(SESlider.GetValue());
-        }
-        else if (select == 2)
-        {
-            BGMSlider.SliderUpdate(amount);
-            AudioManager.Instance.SetBGM(BGMSlider.GetValue());
+            if (select == 1)
+            {
+                SESlider.SliderUpdate(amount);
+                AudioManager.Instance.SetSE(SESlider.GetValue());
+            }
+            else if (select == 2)
+            {
+                BGMSlider.SliderUpdate(amount);
+                AudioManager.Instance.SetBGM(BGMSlider.GetValue());
+            }
         }
     }
 
