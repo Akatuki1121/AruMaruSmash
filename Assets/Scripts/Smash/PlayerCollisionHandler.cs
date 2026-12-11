@@ -182,6 +182,12 @@ public class PlayerCollisionHandler : MonoBehaviour
         Vector3 velocity = knockbackController.PreStepVelocity;
         velocity.y = 0f;
 
+        // 壁の角では複数の壁に同時に当たることがあるので、全ての接触を見てから決める。
+        // 最初の接触だけで決めると、その接触が「離れる向き」だった時に、もう一方の壁への跳ね返りが抜けてしまう
+        Vector3 bestNormal = Vector3.zero;
+        float bestVelocityTowardWall = 0f;
+        bool hasWallContact = false;
+
         for (int i = 0; i < collision.contactCount; i++)
         {
             Vector3 normal = collision.GetContact(i).normal;
@@ -198,22 +204,29 @@ public class PlayerCollisionHandler : MonoBehaviour
                 velocityTowardWall = -velocityTowardWall;
             }
 
-            if (velocityTowardWall >= -0.01f) return;
-
-            Vector3 reflectedVelocity = Vector3.Reflect(velocity, normal);
-            Vector3 bounceForce = (reflectedVelocity - velocity) * Mathf.Max(0f, wallBounceMultiplier);
-
-            // チャージ中は、跳ね返りで入力ロックが掛かるとチャージまで消えてしまう（#119）。
-            // 跳ね返りの速度だけを足し、チャージは続ける
-            if (chargeDash != null && chargeDash.IsCharging)
+            if (!hasWallContact || velocityTowardWall < bestVelocityTowardWall)
             {
-                knockbackController.ApplyWallBounce(bounceForce);
+                hasWallContact = true;
+                bestNormal = normal;
+                bestVelocityTowardWall = velocityTowardWall;
             }
-            else
-            {
-                knockbackController.ApplyKnockback(bounceForce);
-            }
-            return;
+        }
+
+        if (!hasWallContact) return;
+        if (bestVelocityTowardWall >= -0.01f) return;
+
+        Vector3 reflectedVelocity = Vector3.Reflect(velocity, bestNormal);
+        Vector3 bounceForce = (reflectedVelocity - velocity) * Mathf.Max(0f, wallBounceMultiplier);
+
+        // チャージ中は、跳ね返りで入力ロックが掛かるとチャージまで消えてしまう（#119）。
+        // 跳ね返りの速度だけを足し、チャージは続ける
+        if (chargeDash != null && chargeDash.IsCharging)
+        {
+            knockbackController.ApplyWallBounce(bounceForce);
+        }
+        else
+        {
+            knockbackController.ApplyKnockback(bounceForce);
         }
     }
 
