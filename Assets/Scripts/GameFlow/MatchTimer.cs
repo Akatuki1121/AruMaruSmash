@@ -98,17 +98,32 @@ public class MatchTimer : MonoBehaviour
         }
     }
 
-    private static bool IsPlaying()
+    private static bool IsStandalone()
     {
-        // Game シーンを単体再生した場合、GameFlowManager は Title 状態で自動生成される。
-        // その場合も試合を進めたいので、止めるのは Pause の間だけにする
+        // Game シーンを単体再生した場合、管理オブジェクトが無いか、
+        // Title 状態で自動生成されたものしか無い。その場合はこちらで時間を進める
         GameFlowManager flow = GameFlowManager.Instance;
-        return flow == null || flow.State == GameState.Playing;
+        return flow == null || flow.State == GameState.Title;
     }
-    private static bool IsCountdown()
+
+    private bool IsPlaying()
     {
-        GameFlowManager flow = GameFlowManager.Instance;
-        return flow == null || flow.State == GameState.Countdown;
+        // 単体再生の場合は、こちらのカウントダウンが終わっていれば試合中として扱う
+        if (IsStandalone())
+        {
+            return CountdownSeconds <= 0f;
+        }
+        return GameFlowManager.Instance.State == GameState.Playing;
+    }
+
+    private bool IsCountdown()
+    {
+        // 単体再生の場合は、こちらのカウントダウンが残っている間をカウントダウン中として扱う
+        if (IsStandalone())
+        {
+            return CountdownSeconds > 0f;
+        }
+        return GameFlowManager.Instance.State == GameState.Countdown;
     }
 
     private void Finish()
