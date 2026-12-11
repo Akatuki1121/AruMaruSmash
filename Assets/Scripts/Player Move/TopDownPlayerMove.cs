@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 /// <summary>
 /// 見下ろし視点のプレイヤー移動を制御するクラス。
@@ -44,6 +44,9 @@ public class TopDownPlayerMove : MonoBehaviour
     private const float MOVEMENT_VELOCITY_EPSILON = 0.0001f;
 
     public Rigidbody rb;
+
+    // 足元の接地面を探すレイの長さを、自分のコライダーの実寸から決めるために使う
+    private Collider selfCollider;
 
     // 現在の傾き量（0〜1）。これがそのまま速度倍率の元になる
     public float tiltAmount = 0f;
@@ -321,8 +324,14 @@ public class TopDownPlayerMove : MonoBehaviour
     // 方向ベクトルを足元の接地面に沿わせる（坂では斜面方向になる）。接地面が見つからなければそのまま返す
     public Vector3 ProjectOnGround(Vector3 direction)
     {
+        if (selfCollider == null) selfCollider = GetComponent<Collider>();
+        if (selfCollider == null) return direction;
+
+        // レイの長さはコライダーの実寸から決める。起点が中心より0.2上にあるので、
+        // 中心から下端までの距離に、起点の分と下端より先の余裕を合わせて0.4を足す
+        float rayLength = selfCollider.bounds.extents.y + 0.4f;
         Ray ray = new(rb.position + (Vector3.up * 0.2f), Vector3.down);
-        if (Physics.Raycast(ray, out RaycastHit hit, 0.6f))
+        if (Physics.Raycast(ray, out RaycastHit hit, rayLength))
         {
             direction = Vector3.ProjectOnPlane(direction, hit.normal);
         }
