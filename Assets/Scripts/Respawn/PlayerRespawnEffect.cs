@@ -94,7 +94,14 @@ public class PlayerRespawnEffect : MonoBehaviour
 
     private void Update()
     {
-        if (stage == Stage.Done) return;
+        // 無敵が終わっても、相手の無敵が続いていて戻せなかった当たりが残っていれば、
+        // 相手の無敵が終わるまでこのコンポーネントを残して戻し直す
+        // （相手側の記録に自分が入っているとは限らないため、相手任せにすると戻し漏れる）
+        if (stage == Stage.Done)
+        {
+            if (RestoreCollisions()) Destroy(this);
+            return;
+        }
 
         timer += Time.deltaTime;
 
@@ -119,7 +126,7 @@ public class PlayerRespawnEffect : MonoBehaviour
     private void OnDestroy()
     {
         // 途中でプレイヤーが消えた（落下など）ときは、ほかのプレイヤーとの当たりだけ元に戻す
-        if (stage != Stage.Done) RestoreCollisions();
+        RestoreCollisions();
     }
 
     private void ApplyPosition(Vector3 position)
@@ -151,11 +158,11 @@ public class PlayerRespawnEffect : MonoBehaviour
 
     private void EndInvincible()
     {
-        // IsInvincible を先に false にしてから当たりを戻す（相手が同時に無敵のとき、後に終わる側が戻す）
+        // IsInvincible を先に false にしてから当たりを戻す。
+        // 相手の無敵が続いていて戻せない分は記録に残し、Update で戻し直す
         stage = Stage.Done;
-        RestoreCollisions();
         SetBlinkVisible(true);
-        Destroy(this);
+        if (RestoreCollisions()) Destroy(this);
     }
 
     // ===== 当たりの無効化 =====
@@ -173,18 +180,25 @@ public class PlayerRespawnEffect : MonoBehaviour
         }
     }
 
-    private void RestoreCollisions()
+    // 当たりを戻せた相手は記録から外し、相手の無敵が続いていて戻せない相手は記録に残す。
+    // すべて戻せたら true を返す
+    private bool RestoreCollisions()
     {
-        foreach (PlayerCollisionHandler other in ignoredPlayers)
+        foreach (PlayerCollisionHandler other in new List<PlayerCollisionHandler>(ignoredPlayers))
         {
-            if (other == null) continue;
+            if (other == null)
+            {
+                ignoredPlayers.Remove(other);
+                continue;
+            }
 
-            // 相手もまだ無敵なら、相手が終わるときに戻す
+            // 相手もまだ無敵なら今は戻さず、記録に残して後で戻し直す
             if (other.TryGetComponent(out PlayerRespawnEffect otherEffect) && otherEffect.IsInvincible) continue;
 
             SetIgnore(other, false);
+            ignoredPlayers.Remove(other);
         }
-        ignoredPlayers.Clear();
+        return ignoredPlayers.Count == 0;
     }
 
     private void SetIgnore(PlayerCollisionHandler other, bool ignore)
