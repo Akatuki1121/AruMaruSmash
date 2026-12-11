@@ -28,20 +28,30 @@ public class ControllerConnectionMonitor : MonoBehaviour
         }
 
         int slot = FindSlotByDevice(flow.Players, device.deviceId);
-        if (slot == SLOT_NOT_FOUND)
+        if (slot != SLOT_NOT_FOUND)
         {
+            switch (change)
+            {
+                case InputDeviceChange.Disconnected:
+                case InputDeviceChange.Removed:
+                    ControllerDisconnectHandler.Handle(flow, slot);
+                    break;
+                case InputDeviceChange.Reconnected:
+                    flow.Players.Reconnect(slot, device.deviceId);
+                    break;
+            }
             return;
         }
 
-        switch (change)
+        // deviceId が変わって戻ってきたデバイスは、上の検索では見つからない。
+        // 再接続待ちのスロットが1つだけの時だけ、そのデバイスを割り当て直す
+        if (change == InputDeviceChange.Added)
         {
-            case InputDeviceChange.Disconnected:
-            case InputDeviceChange.Removed:
-                ControllerDisconnectHandler.Handle(flow, slot);
-                break;
-            case InputDeviceChange.Reconnected:
-                flow.Players.Reconnect(slot, device.deviceId);
-                break;
+            int waiting = FindWaitingSlot(flow.Players, device);
+            if (waiting != SLOT_NOT_FOUND)
+            {
+                flow.Players.Reconnect(waiting, device.deviceId);
+            }
         }
     }
 
@@ -55,5 +65,29 @@ public class ControllerConnectionMonitor : MonoBehaviour
             }
         }
         return SLOT_NOT_FOUND;
+    }
+
+    private static int FindWaitingSlot(PlayerRegistry registry, InputDevice device)
+    {
+        // パッド以外のデバイス（キーボード等）は割り当て直しの対象にしない
+        if (!(device is Gamepad))
+        {
+            return SLOT_NOT_FOUND;
+        }
+
+        int found = SLOT_NOT_FOUND;
+        foreach (PlayerSlot s in registry.slots)
+        {
+            if (s.isJoined && s.connection == ConnectionState.Disconnected)
+            {
+                if (found != SLOT_NOT_FOUND)
+                {
+                    // 待ちが複数あると、どのスロットの戻りか決められない
+                    return SLOT_NOT_FOUND;
+                }
+                found = s.index;
+            }
+        }
+        return found;
     }
 }
