@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -75,9 +76,8 @@ public class PlayerCollisionHandler : MonoBehaviour
     private float WallNormalYThreshold => Mathf.Clamp01(wallNormalYThreshold);
     private float WallMaxUpwardSpeed => Mathf.Max(0f, wallMaxUpwardSpeed);
 
-    // 直前にぶつかった相手とその時刻（ペアごとの無敵時間判定に使用）
-    private PlayerCollisionHandler lastHitOther = null;
-    private float lastHitTime = -999f;
+    // 相手ごとに記録する最終ヒット時刻（ペアごとの無敵時間判定に使用）。キーは相手のEntityId
+    private readonly Dictionary<EntityId, float> lastHitTimes = new Dictionary<EntityId, float>();
 
     // 着地検知用：前フレームの接地状態を記憶しておき、非接地→接地に変わった瞬間を捉える
     private bool wasGroundedLastFrame = true;
@@ -102,7 +102,7 @@ public class PlayerCollisionHandler : MonoBehaviour
         bool isGroundedNow = IsGrounded;
         if (isGroundedNow && !wasGroundedLastFrame)
         {
-            lastHitOther = null;
+            lastHitTimes.Clear();
         }
         wasGroundedLastFrame = isGroundedNow;
     }
@@ -123,7 +123,7 @@ public class PlayerCollisionHandler : MonoBehaviour
         }
 
         // 同じ相手と直前にぶつかっていて、まだ無敵時間内なら無視する
-        if (lastHitOther == other && Time.time - lastHitTime < SameTargetCooldown) return;
+        if (lastHitTimes.TryGetValue(other.GetEntityId(), out float lastHitTime) && Time.time - lastHitTime < SameTargetCooldown) return;
 
         // 片方の処理だけで両者分を解決する（自分のEntityIdが小さい方が代表して処理）
         if (GetEntityId() > other.GetEntityId()) return;
@@ -141,11 +141,27 @@ public class PlayerCollisionHandler : MonoBehaviour
 
         ResolvePlayerCollision(this, other, contactNormal);
 
-        // 両者に「直前にぶつかった相手」を記録する
-        lastHitOther = other;
-        lastHitTime = Time.time;
-        other.lastHitOther = this;
-        other.lastHitTime = Time.time;
+        // 両者に「相手とぶつかった時刻」を記録する
+        RecordHit(other);
+        other.RecordHit(this);
+    }
+
+    // 相手とぶつかった時刻を自分の記録へ残す。無敵時間を過ぎた古い記録はここで落とす
+    private void RecordHit(PlayerCollisionHandler other)
+    {
+        float now = Time.time;
+        lastHitTimes[other.GetEntityId()] = now;
+
+        List<EntityId> expiredKeys = null;
+        foreach (KeyValuePair<EntityId, float> entry in lastHitTimes)
+        {
+            if (now - entry.Value >= SameTargetCooldown)
+            {
+                (expiredKeys ??= new List<EntityId>()).Add(entry.Key);
+            }
+        }
+        if (expiredKeys == null) return;
+        foreach (EntityId key in expiredKeys) lastHitTimes.Remove(key);
     }
 
     // ぶつかった相手が回数で壊れる壁なら、ヒットを通知する
