@@ -13,6 +13,13 @@ public class JoyconConnectionMonitor : MonoBehaviour
     // スロットごとの個体識別子（シリアル番号）。再接続時はこの個体が戻ったかで判定する
     private readonly string[] m_deviceIds = new string[PlayerRegistry.MAX_PLAYERS];
 
+    // 切断とみなすまでの猶予（秒）。この時間だけ見つからない状態が続いたら切断にする
+    [Tooltip("切断とみなすまでの猶予(秒)。Bluetooth の瞬断では切断扱いにしない")]
+    [Min(0f)] public float disconnectGraceSeconds = 2f;
+
+    // スロットごとに、見つからない状態が続いている秒数
+    private readonly float[] m_lostSeconds = new float[PlayerRegistry.MAX_PLAYERS];
+
     /// <summary>
     /// プレイヤー番号に Joy-Con を紐づける。
     /// コントローラ割り当て画面で確定したタイミングで呼ぶ（JoyconManager.Instance.j[i] を渡す）
@@ -27,6 +34,7 @@ public class JoyconConnectionMonitor : MonoBehaviour
     {
         m_joycons[slot] = null;
         m_deviceIds[slot] = null;
+        m_lostSeconds[slot] = 0f;
     }
 
     private void Update()
@@ -84,13 +92,23 @@ public class JoyconConnectionMonitor : MonoBehaviour
                 || joycon.state == Joycon.state_.NO_JOYCONS;
         }
 
-        if (is_lost && player.connection == ConnectionState.Connected)
+        if (is_lost)
         {
-            ControllerDisconnectHandler.Handle(flow, slot);
+            // 猶予の間は切断扱いにしない。見つかり直したら数え直しをやめる
+            m_lostSeconds[slot] += Time.deltaTime;
+            if (player.connection == ConnectionState.Connected
+                && m_lostSeconds[slot] >= disconnectGraceSeconds)
+            {
+                ControllerDisconnectHandler.Handle(flow, slot);
+            }
         }
-        else if (!is_lost && player.connection == ConnectionState.Disconnected)
+        else
         {
-            flow.Players.Reconnect(slot, player.deviceId);
+            m_lostSeconds[slot] = 0f;
+            if (player.connection == ConnectionState.Disconnected)
+            {
+                flow.Players.Reconnect(slot, player.deviceId);
+            }
         }
     }
 }
