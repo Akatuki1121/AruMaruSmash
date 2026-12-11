@@ -25,13 +25,13 @@ public class PlayerCollisionHandler : MonoBehaviour
 
     [Header("衝突反応（同質量の弾性衝突ベース）")]
     [Tooltip("0=完全に物理的な弾性衝突（法線成分を均等にSwap）/ 1=強い方は法線速度をほぼ変えず弱い方だけが強く飛ぶ（ゲーム的な非対称調整）。0〜1")]
-    public float asymmetryFactor = 0.85f;
+    public float asymmetryFactor = 0f;
 
     [Tooltip("反発の勢い全体に対する倍率。上げるほど強く飛ばされる")]
-    public float bounceForceMultiplier = 1.5f;
+    public float bounceForceMultiplier = 2.5f;
 
     [Tooltip("衝突のノックバックに加える速度。反発の向きはそのままで、この値の分だけ強くなる")]
-    public float bonusKnockbackSpeed = 5f;
+    public float bonusKnockbackSpeed = 10f;
 
     [Tooltip("ボタン加速中の衝突で勝った側のノックバックが収まる速さ。大きいほど早く止まる")]
     public float winnerKnockbackDecaySpeed = 8f;
@@ -39,6 +39,9 @@ public class PlayerCollisionHandler : MonoBehaviour
     [Header("吹っ飛び（上方向）")]
     [Tooltip("衝突の相対速度1あたりに加える上方向初速。上げるほど勢いのある衝突ほど高く浮く")]
     public float upwardForcePerSpeed = 0.6f;
+
+    [Tooltip("法線方向の相対速度がこの値未満の接触では、上方向の吹っ飛びを入れない")]
+    public float upwardBounceMinClosingSpeed = 5f;
 
     [Tooltip("上方向初速の最小値（衝突さえすれば必ずこれくらいは浮く）")]
     public float minUpwardForce = 1.5f;
@@ -59,7 +62,7 @@ public class PlayerCollisionHandler : MonoBehaviour
     public float wallMaxUpwardSpeed = 0f;
 
     [Tooltip("壁に当たったときの横方向の跳ね返りの強さ。1=速度をそのまま反射（勢いは変わらない）。上げるほど強く跳ね返る")]
-    public float wallBounceMultiplier = 1.5f;
+    public float wallBounceMultiplier = 1.2f;
 
     [Tooltip("壁との接触で上向き速度を抑えたときにログを出す（原因調査用）")]
     public bool logWallContacts = false;
@@ -69,6 +72,7 @@ public class PlayerCollisionHandler : MonoBehaviour
     private float BonusKnockbackSpeed => Mathf.Max(0f, bonusKnockbackSpeed);
     private float WinnerKnockbackDecaySpeed => Mathf.Max(0f, winnerKnockbackDecaySpeed);
     private float UpwardForcePerSpeed => upwardForcePerSpeed;
+    private float UpwardBounceMinClosingSpeed => Mathf.Max(0f, upwardBounceMinClosingSpeed);
     private float MinUpwardForce => minUpwardForce;
     private float MaxUpwardForce => maxUpwardForce;
     private float SameTargetCooldown => sameTargetCooldown;
@@ -287,8 +291,11 @@ public class PlayerCollisionHandler : MonoBehaviour
         loser.knockbackController.SetCollisionVelocity(loserResult);
 
         float closingSpeed = Mathf.Abs(Vector3.Dot(velA, normal) - Vector3.Dot(velB, normal));
-        float upForce = Mathf.Clamp(closingSpeed * a.UpwardForcePerSpeed, a.MinUpwardForce, a.MaxUpwardForce);
-        loser.knockbackController.ApplyUpwardBounce(upForce);
+        if (closingSpeed >= a.UpwardBounceMinClosingSpeed)
+        {
+            float upForce = Mathf.Clamp(closingSpeed * a.UpwardForcePerSpeed, a.MinUpwardForce, a.MaxUpwardForce);
+            loser.knockbackController.ApplyUpwardBounce(upForce);
+        }
     }
 
     private static void ResolvePlayerCollision(PlayerCollisionHandler a, PlayerCollisionHandler b, Vector3 normalBtoA)
@@ -369,17 +376,20 @@ public class PlayerCollisionHandler : MonoBehaviour
 
         // 吹っ飛び（上方向）：衝突の勢い＝法線方向の相対速度の大きさに応じて決める
         float closingSpeed = Mathf.Abs(velA_n - velB_n);
-        float upForce = Mathf.Clamp(closingSpeed * a.UpwardForcePerSpeed, a.MinUpwardForce, a.MaxUpwardForce);
+        if (closingSpeed >= a.UpwardBounceMinClosingSpeed)
+        {
+            float upForce = Mathf.Clamp(closingSpeed * a.UpwardForcePerSpeed, a.MinUpwardForce, a.MaxUpwardForce);
 
-        // 強く飛ばされた側ほど高く浮くように、変化量の比率で上方向初速にも差をつける
-        float changeA = Mathf.Abs(newVelA_n - velA_n);
-        float changeB = Mathf.Abs(newVelB_n - velB_n);
-        float changeTotal = Mathf.Max(changeA + changeB, 0.0001f);
+            // 強く飛ばされた側ほど高く浮くように、変化量の比率で上方向初速にも差をつける
+            float changeA = Mathf.Abs(newVelA_n - velA_n);
+            float changeB = Mathf.Abs(newVelB_n - velB_n);
+            float changeTotal = Mathf.Max(changeA + changeB, 0.0001f);
 
-        float upForceA = Mathf.Clamp(upForce * (changeA / changeTotal) * 2f, a.MinUpwardForce * 0.3f, a.MaxUpwardForce);
-        float upForceB = Mathf.Clamp(upForce * (changeB / changeTotal) * 2f, a.MinUpwardForce * 0.3f, a.MaxUpwardForce);
+            float upForceA = Mathf.Clamp(upForce * (changeA / changeTotal) * 2f, a.MinUpwardForce * 0.3f, a.MaxUpwardForce);
+            float upForceB = Mathf.Clamp(upForce * (changeB / changeTotal) * 2f, a.MinUpwardForce * 0.3f, a.MaxUpwardForce);
 
-        a.knockbackController.ApplyUpwardBounce(upForceA);
-        b.knockbackController.ApplyUpwardBounce(upForceB);
+            a.knockbackController.ApplyUpwardBounce(upForceA);
+            b.knockbackController.ApplyUpwardBounce(upForceB);
+        }
     }
 }

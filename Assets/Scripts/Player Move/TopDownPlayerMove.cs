@@ -18,7 +18,7 @@ public class TopDownPlayerMove : MonoBehaviour
     public float groundAcceleration = 2.5f;
 
     [Tooltip("入力を離した/逆向きに入力したときの減速量（速度/秒）。上げるほど早く止まる（慣性が弱くなる）。下げるほど滑る")]
-    public float groundDeceleration = 6f;
+    public float groundDeceleration = 10f;
 
     [Tooltip("この角度以上に進行方向を変える入力があったとき、速度を落としてから方向転換する")]
     [Range(0f, 180f)]
@@ -51,7 +51,7 @@ public class TopDownPlayerMove : MonoBehaviour
     [Header("Joy-Con設定")]
     public int joyconIndex = 0; // 使用するJoy-Conのインデックス（0または1）
     [Tooltip("手前に傾けた基準角度。この姿勢を入力0として扱う。左Joy-Conは加速度軸に合わせて符号を反転する")]
-    public float tiltZeroAngle = 30f;
+    public float tiltZeroAngle = 10f;
     private float SignedTiltZeroAngle => joycon != null && joycon.isLeft
         ? Mathf.Abs(tiltZeroAngle)
         : -Mathf.Abs(tiltZeroAngle);
