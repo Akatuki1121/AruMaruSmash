@@ -116,6 +116,13 @@ public class PlayerRespawnEffect : MonoBehaviour
         UpdateBlink();
     }
 
+    private void OnDisable()
+    {
+        // 途中で無効化されたときも、自分が無効にした当たりは残さず元に戻す
+        // （再び有効になれば Update の走査で無効化し直す）
+        if (stage != Stage.Done) RestoreCollisions();
+    }
+
     private void OnDestroy()
     {
         // 途中でプレイヤーが消えた（落下など）ときは、ほかのプレイヤーとの当たりだけ元に戻す
@@ -151,7 +158,7 @@ public class PlayerRespawnEffect : MonoBehaviour
 
     private void EndInvincible()
     {
-        // IsInvincible を先に false にしてから当たりを戻す（相手が同時に無敵のとき、後に終わる側が戻す）
+        // IsInvincible を先に false にしてから、自分が無効にした当たりを自分で戻す
         stage = Stage.Done;
         RestoreCollisions();
         SetBlinkVisible(true);
@@ -160,16 +167,24 @@ public class PlayerRespawnEffect : MonoBehaviour
 
     // ===== 当たりの無効化 =====
 
-    // 他のプレイヤーのコライダーとの衝突を無効にする（新しく増えたプレイヤーだけ処理する）
+    // 他のプレイヤーのコライダーとの衝突を無効にする
     private void IgnoreOtherPlayers()
     {
         PlayerCollisionHandler[] players = FindObjectsByType<PlayerCollisionHandler>();
         foreach (PlayerCollisionHandler other in players)
         {
-            if (other == null || other.gameObject == gameObject || ignoredPlayers.Contains(other)) continue;
+            if (other == null || other.gameObject == gameObject) continue;
 
-            SetIgnore(other, true);
-            ignoredPlayers.Add(other);
+            if (!ignoredPlayers.Contains(other))
+            {
+                SetIgnore(other, true);
+                ignoredPlayers.Add(other);
+            }
+            else if (!IsIgnored(other))
+            {
+                // 相手の無敵が先に終わって当たりを戻された分は、自分の無敵が続く間は無効化し直す
+                SetIgnore(other, true);
+            }
         }
     }
 
@@ -179,12 +194,26 @@ public class PlayerRespawnEffect : MonoBehaviour
         {
             if (other == null) continue;
 
-            // 相手もまだ無敵なら、相手が終わるときに戻す
-            if (other.TryGetComponent(out PlayerRespawnEffect otherEffect) && otherEffect.IsInvincible) continue;
-
+            // 自分が記録した無効化は、相手の状態に譲らず必ず自分で戻す。
+            // 相手がまだ無敵なら、相手側の走査で無効化し直される
             SetIgnore(other, false);
         }
         ignoredPlayers.Clear();
+    }
+
+    // 相手との当たりが今も無効になっているか
+    private bool IsIgnored(PlayerCollisionHandler other)
+    {
+        Collider[] otherColliders = other.GetComponentsInChildren<Collider>();
+        foreach (Collider mine in myColliders)
+        {
+            if (mine == null) continue;
+            foreach (Collider theirs in otherColliders)
+            {
+                if (theirs != null && !Physics.GetIgnoreCollision(mine, theirs)) return false;
+            }
+        }
+        return true;
     }
 
     private void SetIgnore(PlayerCollisionHandler other, bool ignore)
