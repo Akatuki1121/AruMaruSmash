@@ -34,6 +34,13 @@ public class RespawnManager: MonoBehaviour
     // 落下してから復活するまでの間にいるプレイヤー番号（同じプレイヤーの二重復活を防ぐ）
     private readonly HashSet<int> respawning = new();
 
+    private void OnDisable()
+    {
+        // GameObjectごと無効化されるとコルーチンは止まるので、復活中の記録も一緒に消す。
+        // コンポーネントだけの無効化ではコルーチンは続くため、記録は消さない
+        if (!gameObject.activeInHierarchy) respawning.Clear();
+    }
+
     private void Start()
     {
         MatchStats.Reset();
@@ -97,15 +104,22 @@ public class RespawnManager: MonoBehaviour
     // 落下から respawnDelay 秒後に、プレイヤーごとの地点で復活させる
     private IEnumerator RespawnAfterDelay(int id)
     {
-        yield return new WaitForSeconds(respawnDelay);
+        try
+        {
+            yield return new WaitForSeconds(respawnDelay);
 
-        respawning.Remove(id);
+            // 試合が終わっていたら復活させない
+            GameFlowManager flow = GameFlowManager.Instance;
+            if (flow != null && flow.State == GameState.Result) yield break;
 
-        // 試合が終わっていたら復活させない
-        GameFlowManager flow = GameFlowManager.Instance;
-        if (flow != null && flow.State == GameState.Result) yield break;
-
-        RespawnWithEffect(id);
+            RespawnWithEffect(id);
+        }
+        finally
+        {
+            // コルーチンが途中で止められても、復活中の記録が残らないようにする
+            // （残ると、そのプレイヤーは二度と死亡判定を受けなくなる）
+            respawning.Remove(id);
+        }
     }
 
     // 復活の演出つき：プレイヤーごとの地点の床下から出現し、出現の開始から無敵になる
