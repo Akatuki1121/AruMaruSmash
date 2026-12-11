@@ -8,11 +8,12 @@ using UnityEngine;
 [RequireComponent(typeof(BreakableWall))]
 public class WallTimeBreaker : MonoBehaviour, IWallBreakCondition
 {
-    [Tooltip("壁が有効になってから消えるまでの秒数。四方の壁で値をずらすと順番に消える")]
+    [Tooltip("試合が始まってから消えるまでの秒数。四方の壁で値をずらすと順番に消える")]
     [Min(0.1f)] public float timeToBreak = 30f;
 
     private BreakableWall wall;
     private float activatedTime;
+    private bool timerStarted;
 
     private void Awake()
     {
@@ -22,10 +23,22 @@ public class WallTimeBreaker : MonoBehaviour, IWallBreakCondition
     private void OnEnable()
     {
         activatedTime = Time.time;
+        timerStarted = false;
     }
 
     private void Update()
     {
+        if (!timerStarted)
+        {
+            // 試合開始までは数えない。開始した時点で時刻を取り直す
+            if (!IsMatchStarted())
+            {
+                return;
+            }
+            activatedTime = Time.time;
+            timerStarted = true;
+        }
+
         float progress = (Time.time - activatedTime) / timeToBreak;
         if (progress >= 1f)
         {
@@ -39,5 +52,18 @@ public class WallTimeBreaker : MonoBehaviour, IWallBreakCondition
     public void ResetForRevive()
     {
         activatedTime = Time.time;
+        timerStarted = true;
+    }
+
+    // 試合が始まっているか。管理オブジェクトが無い、または単体再生で自動生成された
+    // ものしか無い場合は、試合開始を待たずに今までどおり有効化時点から進める
+    private static bool IsMatchStarted()
+    {
+        GameFlowManager flow = GameFlowManager.Instance;
+        if (flow == null || flow.State == GameState.Title)
+        {
+            return true;
+        }
+        return flow.State == GameState.Playing;
     }
 }
