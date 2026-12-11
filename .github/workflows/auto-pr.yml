@@ -30,8 +30,21 @@ jobs:
             echo "PR already exists"
             exit 0
           fi
-          url=$(gh pr create --base main --head "$BRANCH" \
-            --title "$BRANCH" \
-            --fill-verbose)
+          git fetch origin main
+          count=$(git rev-list --count origin/main..HEAD)
+          if [ "$count" = "1" ]; then
+            title=$(git log -1 --format=%s origin/main..HEAD)
+            body=$(git log -1 --format=%b origin/main..HEAD)
+            if [ -z "$(printf '%s' "$body" | tr -d '[:space:]')" ]; then
+              body="$title"
+            fi
+            url=$(gh pr create --base main --head "$BRANCH" \
+              --title "$title" \
+              --body "$body")
+          else
+            url=$(gh pr create --base main --head "$BRANCH" \
+              --title "$BRANCH" \
+              --fill-verbose)
+          fi
           echo "$url"
           gh pr edit "$url" --add-assignee "$ACTOR" || echo "assignee の設定に失敗しました"
