@@ -1201,6 +1201,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f57b38d5bc127f44b9cefc9041d0e4f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TitleUIManager
+  selectSE: {fileID: 967670805}
+  OKSE: {fileID: 322081086}
+  CancelSE: {fileID: 33955654}
   startButtonImage: {fileID: 1228366019}
   normalStartSprite: {fileID: 21300000, guid: ae1c1a2209260d1498ce8047a2ddd4c2, type: 3}
   pressedStartSprite: {fileID: 21300000, guid: f0c0ae297cfd5d040b0a4f27a601fb38, type: 3}
@@ -1824,6 +1827,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edd28520e1fefb24b8fb60770c50bce5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HowToPlayUIManager
+  selectSE: {fileID: 967670805}
+  OKSE: {fileID: 322081086}
+  CancelSE: {fileID: 33955654}
   backButtonImage: {fileID: 1944884699}
   normalBackSprite: {fileID: 21300000, guid: 5e1a931c0f30ce34b9a506d04f5793e8, type: 3}
   pressedBackSprite: {fileID: 21300000, guid: 6c9c80433a2f22040af543cd30c1a249, type: 3}
