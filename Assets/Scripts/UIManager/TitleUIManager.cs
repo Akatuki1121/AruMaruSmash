@@ -69,6 +69,8 @@ public class TitleUIManager : BaseUIManager
             }
 
             selectV = Mathf.Clamp(selectV, 0, MAX_V_SELECT);
+
+            PlaySelectSE();
         }
 
         previousDirection = direction;
@@ -78,6 +80,7 @@ public class TitleUIManager : BaseUIManager
         if (GetConfirmButtonDown())
         {
             StartCoroutine(PressButtonRoutine());
+            PlayOKSE();
         }
     }
 

@@ -13,6 +13,26 @@ public enum UIInputDirection
 
 public class BaseUIManager : MonoBehaviour
 {
+    [Header("UIëÄçÏâπ")]
+    [SerializeField] private AudioSource selectSE;
+    [SerializeField] private AudioSource OKSE;
+    [SerializeField] private AudioSource CancelSE;
+
+    protected void PlaySelectSE()
+    {
+        selectSE?.Play();
+    }
+
+    protected void PlayOKSE()
+    {
+        OKSE?.Play();
+    }
+
+    protected void PlayCancelSE()
+    {
+        CancelSE?.Play();
+    }
+
     // ========================================
     // åàíËÉ{É^Éì
     // ========================================

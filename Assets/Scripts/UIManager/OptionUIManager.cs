@@ -128,6 +128,8 @@ public class OptionUIManager : BaseUIManager
                 MIN_V_SELECT,
                 MAX_V_SELECT
             );
+
+            PlaySelectSE();
         }
 
         // 選択中のボタンを拡大
@@ -136,7 +138,6 @@ public class OptionUIManager : BaseUIManager
         // スライダー操作
         if(selectV == 1 || selectV == 2)
         {
-
             ChangeSliderValue(selectV);
         }
 
@@ -145,6 +146,9 @@ public class OptionUIManager : BaseUIManager
         if (!GetConfirmButtonDown()) return;
 
         StartCoroutine(PressButtonRoutine());
+
+        if(selectV == 0 || selectV == 3)
+        PlayOKSE();
 
         Debug.Log($"Optionの選択は：{selectV}");
     }
