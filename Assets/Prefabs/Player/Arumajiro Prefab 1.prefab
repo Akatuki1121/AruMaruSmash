@@ -20,6 +20,7 @@ GameObject:
   - component: {fileID: -5905616833478383249}
   - component: {fileID: 4698374951294873734}
   - component: {fileID: 2611717489495572929}
+  - component: {fileID: -7934416873701929244}
   m_Layer: 0
   m_Name: Arumajiro Prefab 1
   m_TagString: Player
@@ -197,7 +198,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KnockbackController
   groundChecker: {fileID: 4569837613208632187}
-  knockbackLockDuration: 1
+  knockbackLockDuration: 0.5
   knockbackDecaySpeed: 4
   knockbackGravityMultiplier: 3
   belowStageGravityMultiplier: 3
@@ -366,12 +367,25 @@ MonoBehaviour:
   hitStopDuration: 0.05
   indicatorMaterial: {fileID: 0}
   indicatorColorMin: {r: 1, g: 1, b: 1, a: 1}
-  indicatorColorMax: {r: 1, g: 0.25, b: 0.1, a: 1}
+  indicatorColorMax: {r: 0.2544813, g: 0.10196078, b: 1, a: 1}
   indicatorMinLength: 1.6
   indicatorMaxLength: 4.5
-  indicatorWidth: 0.5
+  indicatorWidth: 1
   indicatorOutlineColor: {r: 0, g: 0, b: 0, a: 0.75}
   indicatorOutlineWidth: 0.12
+--- !u!114 &-7934416873701929244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017920493824726076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 640c7c96f0af0b44d9c9de5142216ba1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StartParticle
+  particle: {fileID: 2262097182991025408, guid: 3f9d1c705989de04b8d45c69cd3222eb, type: 3}
 --- !u!1001 &7878903932344301069
 PrefabInstance:
   m_ObjectHideFlags: 0
