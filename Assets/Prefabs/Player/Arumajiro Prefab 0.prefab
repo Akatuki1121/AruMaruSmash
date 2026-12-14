@@ -170,7 +170,7 @@ MonoBehaviour:
   rb: {fileID: 885649622215985095}
   tiltAmount: 0
   joyconIndex: 0
-  tiltZeroAngle: 10
+  tiltZeroAngle: -10
 --- !u!114 &4569837613208632187
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -219,7 +219,9 @@ MonoBehaviour:
   asymmetryFactor: 0
   bounceForceMultiplier: 2.5
   bonusKnockbackSpeed: 10
+  winnerKnockbackDecaySpeed: 8
   upwardForcePerSpeed: 0.6
+  upwardBounceMinClosingSpeed: 5
   minUpwardForce: 1.5
   maxUpwardForce: 13.3
   sameTargetCooldown: 0.4
