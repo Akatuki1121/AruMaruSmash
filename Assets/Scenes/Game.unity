@@ -2258,6 +2258,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f6a18099d50a81845b8c0b6bb581e0ca, type: 2}
+    - target: {fileID: -739242634140919334, guid: 13af6d47cf4409c45a6037519b2bf1fe, type: 3}
+      propertyPath: m_TagString
+      value: Ground
+      objectReference: {fileID: 0}
     - target: {fileID: -546349951438853943, guid: 13af6d47cf4409c45a6037519b2bf1fe, type: 3}
       propertyPath: m_LocalPosition.y
       value: 1.524
@@ -2269,6 +2273,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: 13af6d47cf4409c45a6037519b2bf1fe, type: 3}
       propertyPath: m_Name
       value: staje
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 13af6d47cf4409c45a6037519b2bf1fe, type: 3}
+      propertyPath: m_TagString
+      value: Untagged
       objectReference: {fileID: 0}
     - target: {fileID: 2399916911152669304, guid: 13af6d47cf4409c45a6037519b2bf1fe, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
