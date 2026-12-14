@@ -1031,11 +1031,13 @@ MonoBehaviour:
   - {fileID: 1017920493824726076, guid: 2cd693ef1e805394caff72586559384e, type: 3}
   - {fileID: 1017920493824726076, guid: f3ca9864a2c203747bedf7c913d278e2, type: 3}
   - {fileID: 1017920493824726076, guid: dbb5b5324381aa64d9aa22e0f13e155a, type: 3}
+  podiumPrefab: {fileID: 100000, guid: 7f4d3c2b1a094e6f8c5d2a1b9e7f6043, type: 3}
+  crownPrefab: {fileID: 531896898719852473, guid: 531aab3e81aa8a84f8e9f8e6b3ac58b5, type: 3}
+  crownOffset: {x: 0, y: -1, z: 0}
   podiumSpacing: 3.6
   characterWorldHeight: 3
   characterYaw: 180
   setupCamera: 1
-  podiumPrefab: {fileID: 100000, guid: 7f4d3c2b1a094e6f8c5d2a1b9e7f6043, type: 3}
 --- !u!4 &1776465511
 Transform:
   m_ObjectHideFlags: 0

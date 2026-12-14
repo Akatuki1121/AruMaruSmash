@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 
 /// <summary>
 /// リザルトの表彰台。順位順にキャラクターを台の上に並べ、成績テキストを台の下に移す。
@@ -15,6 +16,10 @@ public class PodiumDisplay : MonoBehaviour
 
     [Header("表彰台プレハブ")]
     [SerializeField] private GameObject podiumPrefab;
+
+    [Header("王冠")]
+    [SerializeField] private GameObject crownPrefab;
+    [SerializeField] private Vector3 crownOffset = new Vector3(0f, 0.1f, 0f);
 
     [Header("配置")]
     [Tooltip("台と台の間隔(ワールド単位)")]
@@ -64,7 +69,7 @@ public class PodiumDisplay : MonoBehaviour
             float height = PodiumHeight(e.rank);
 
             CreatePodiumBlock(x, height, e.rank);
-            CreateCharacter(e.playerIndex, x, height);
+            CreateCharacter(e.playerIndex, x, height, e.rank);
             PlaceText(playerTexts, e.playerIndex, cam, x);
         }
     }
@@ -192,7 +197,7 @@ public class PodiumDisplay : MonoBehaviour
 
         spawned.Add(block);
     }
-    private void CreateCharacter(int playerIndex, float x, float podiumTop)
+    private void CreateCharacter(int playerIndex, float x, float podiumTop, int rank)
     {
         if (characterPrefabs == null || playerIndex < 0 || playerIndex >= characterPrefabs.Length) return;
         GameObject prefab = characterPrefabs[playerIndex];
@@ -266,6 +271,13 @@ public class PodiumDisplay : MonoBehaviour
         }
 
         character.SetActive(true);
+
+        // 1位の場合だけ王冠を生成
+        if (rank == 1 && crownPrefab != null)
+        {
+            CreateCrown(character);
+        }
+
         spawned.Add(character);
     }
 
@@ -401,5 +413,20 @@ public class PodiumDisplay : MonoBehaviour
         rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
         rt.sizeDelta = new Vector2(TEXT_WIDTH, rt.sizeDelta.y);
         rt.position = cam.WorldToScreenPoint(world);
+    }
+
+    // 王冠の生成
+    private void CreateCrown(GameObject character)
+    {
+        if (!TryGetVisualBounds(character, out Bounds bounds))
+            return;
+
+        GameObject crown = Instantiate(crownPrefab, character.transform);
+
+        crown.transform.position = new Vector3(
+            bounds.center.x,
+            bounds.max.y,
+            bounds.center.z
+        ) + crownOffset;
     }
 }
