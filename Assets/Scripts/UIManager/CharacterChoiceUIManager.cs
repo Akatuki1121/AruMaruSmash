@@ -44,6 +44,7 @@ public class CharacterChoiceUIManager : BaseUIManager
                     if (flow.Players.AllConfirmed)
                     {
                         OnStartGame();
+                        PlayOKSE();
                         return;
                     }
                 }
@@ -51,6 +52,7 @@ public class CharacterChoiceUIManager : BaseUIManager
                 {
                     // €”õOKó‘Ô‚É‚·‚é
                     flow.ConfirmReady(slot);
+                    PlaySelectSE();
 
                     Debug.Log($"{slot + 1}P €”õOKI");
                 }
@@ -64,6 +66,7 @@ public class CharacterChoiceUIManager : BaseUIManager
                 {
                     // ©•ª‚ª€”õOK‚È‚ç‰ğœ
                     flow.CancelCharacter(slot);
+                    PlayCancelSE();
                     Debug.Log($"{slot + 1}P €”õOK‰ğœ");
                 }
                 else
