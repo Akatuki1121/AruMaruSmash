@@ -1,8 +1,13 @@
-
+using UnityEngine.UI;
 using UnityEngine;
 
 public class CharacterChoiceUIManager : BaseUIManager
 {
+    [Header("スタートボタン")]
+    [SerializeField] private GameObject startButtonImage;
+    [SerializeField] private Sprite normalStartSprite;
+    [SerializeField] private Sprite pressedStartSprite;
+
     private ButtonManager button;
     private GameFlowManager flow;
 
@@ -13,6 +18,9 @@ public class CharacterChoiceUIManager : BaseUIManager
     {
         button = FindAnyObjectByType<ButtonManager>();
         flow = GameFlowManager.Instance;
+
+        // 最初はスタートボタンを非表示
+        startButtonImage.SetActive(false);
 
         // 最初は準備OK画像を非表示
         foreach (GameObject image in readyImage)
@@ -55,6 +63,12 @@ public class CharacterChoiceUIManager : BaseUIManager
                     PlaySelectSE();
 
                     Debug.Log($"{slot + 1}P 準備OK！");
+
+                    if(flow.Players.AllConfirmed)
+                    {
+                        // 全員準備OKならスタートボタンを表示
+                        startButtonImage.SetActive(true);
+                    }
                 }
             }
 
@@ -68,6 +82,12 @@ public class CharacterChoiceUIManager : BaseUIManager
                     flow.CancelCharacter(slot);
                     PlayCancelSE();
                     Debug.Log($"{slot + 1}P 準備OK解除");
+
+                    // 誰かが準備OKしている状態でキャンセルを押すと、スタートボタンを非表示にする
+                    if (!flow.Players.AllConfirmed)
+                    {
+                        startButtonImage.SetActive(false);
+                    }
                 }
                 else
                 {

@@ -143,6 +143,13 @@ public class OptionUIManager : BaseUIManager
 
         previousDirection = direction;
 
+        // ƒLƒƒƒ“ƒZƒ‹‚Å‘O‚Ì‰æ–Ê‚É–ß‚é
+        if (GetCancelButtonDown())
+        {
+            PlayCancelSE();
+            button.OnBackTitleClicked();
+        }
+
         if (!GetConfirmButtonDown()) return;
 
         StartCoroutine(PressButtonRoutine());

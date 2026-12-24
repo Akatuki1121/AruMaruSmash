@@ -45,6 +45,13 @@ public class HowToPlayUIManager : BaseUIManager
         {
             StartCoroutine(PressButtonRoutine());
         }
+
+        // キャンセルで前の画面に戻る
+        if (GetCancelButtonDown())
+        {
+            PlayCancelSE();
+            button.OnBackClicked();
+        }
     }
 
     private void UpdateButtonScale()
