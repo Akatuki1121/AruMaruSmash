@@ -169,6 +169,43 @@ public class BaseUIManager : MonoBehaviour
         return UIInputDirection.None;
     }
 
+    // 台ごとの前フレームのスティック方向
+    private UIInputDirection[] previousStickDirections = new UIInputDirection[0];
+
+    // どれか1台で新しく倒した瞬間だけ方向を返す。
+    // 倒れたままの台があっても、別の台の入力で切り替わる
+    public UIInputDirection GetStickDirectionDown()
+    {
+        if (!HasJoycons()) return UIInputDirection.None;
+
+        int count = JoyconManager.Instance.j.Count;
+        if (previousStickDirections.Length != count)
+        {
+            UIInputDirection[] resized = new UIInputDirection[count];
+            for (int i = 0; i < count && i < previousStickDirections.Length; i++)
+                resized[i] = previousStickDirections[i];
+            previousStickDirections = resized;
+        }
+
+        UIInputDirection result = UIInputDirection.None;
+
+        for (int i = 0; i < count; i++)
+        {
+            UIInputDirection direction = GetStick(i);
+
+            if (direction != UIInputDirection.None &&
+                direction != previousStickDirections[i] &&
+                result == UIInputDirection.None)
+            {
+                result = direction;
+            }
+
+            previousStickDirections[i] = direction;
+        }
+
+        return result;
+    }
+
     // ========================================
     // 縦方向の選択インデックス
     // ========================================

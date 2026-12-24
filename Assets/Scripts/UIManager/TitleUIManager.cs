@@ -35,7 +35,6 @@ public class TitleUIManager : BaseUIManager
     private Vector3 optionOriginalScale;
 
 
-    private UIInputDirection previousDirection = UIInputDirection.None;
     private bool isPressing = false;
 
     private void Start()
@@ -53,10 +52,9 @@ public class TitleUIManager : BaseUIManager
     {
         if (button == null || isPressing) return;
 
-        UIInputDirection direction = GetStick();
+        UIInputDirection direction = GetStickDirectionDown();
 
-        if (direction != UIInputDirection.None &&
-            previousDirection == UIInputDirection.None)
+        if (direction != UIInputDirection.None)
         {
             switch (direction)
             {
@@ -72,8 +70,6 @@ public class TitleUIManager : BaseUIManager
 
             PlaySelectSE();
         }
-
-        previousDirection = direction;
 
         UpdateButtonScale();
 
