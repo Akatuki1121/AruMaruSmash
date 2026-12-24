@@ -147,8 +147,14 @@ public class OptionUIManager : BaseUIManager
 
         StartCoroutine(PressButtonRoutine());
 
-        if(selectV == 0 || selectV == 3)
-        PlayOKSE();
+        if(selectV == 0)
+        {
+            PlayOKSE();
+        }
+        else if (selectV == 3)
+        {
+            PlayCancelSE();
+        }
 
         Debug.Log($"Optionの選択は：{selectV}");
     }
@@ -315,15 +321,26 @@ public class OptionUIManager : BaseUIManager
 
             if (amount == 0f) return;
 
+            // スライダーの値を前後で比較して、変化があった場合にSEを再生
             if (select == 1)
             {
+                float before = SESlider.GetValue();
+
                 SESlider.SliderUpdate(amount);
-                AudioManager.Instance.SetSE(SESlider.GetValue());
+                float after = SESlider.GetValue();
+
+                AudioManager.Instance.SetSE(after);
+                if (after != before) PlaySelectSE();
             }
             else if (select == 2)
             {
+                float before = BGMSlider.GetValue();
+
                 BGMSlider.SliderUpdate(amount);
-                AudioManager.Instance.SetBGM(BGMSlider.GetValue());
+                float after = BGMSlider.GetValue();
+                AudioManager.Instance.SetBGM(after);
+
+                if (after != before) PlaySelectSE();
             }
         }
     }
