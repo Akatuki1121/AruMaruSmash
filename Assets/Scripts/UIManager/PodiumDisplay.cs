@@ -456,7 +456,9 @@ public class PodiumDisplay : MonoBehaviour
             MeshFilter filter = cone.AddComponent<MeshFilter>();
             filter.sharedMesh = CreateSpotConeMesh(0.14f, 1.75f, length);
             MeshRenderer renderer = cone.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = MakeSpotConeMaterial();
+            Material coneMaterial = MakeSpotConeMaterial();
+            if (coneMaterial != null) renderer.sharedMaterial = coneMaterial;
+            else renderer.enabled = false;
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
         }
@@ -464,8 +466,8 @@ public class PodiumDisplay : MonoBehaviour
 
     private Material MakeSpotConeMaterial()
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Unlit/Transparent");
+        Shader shader = FindShader("Universal Render Pipeline/Unlit", "Unlit/Transparent");
+        if (shader == null) return null;
         Material material = new Material(shader);
         // 透明・加算合成にして、背景や文字の上に光だけを重ねる。
         // プロパティを変えただけでは切り替わらないため、キーワードとブレンド係数も明示する
@@ -677,11 +679,24 @@ public class PodiumDisplay : MonoBehaviour
         return 1f + (c + 1f) * u * u * u + c * u * u;
     }
 
+    // ビルドに含まれていないシェーダーは Shader.Find で見つからない。
+    // 見つからなくても演出全体が止まらないよう、null を返して呼び出し側でその部分だけ省く
+    private static Shader FindShader(params string[] names)
+    {
+        foreach (string name in names)
+        {
+            Shader shader = Shader.Find(name);
+            if (shader != null) return shader;
+        }
+        Debug.LogWarning("シェーダーが見つかりません: " + string.Join(", ", names));
+        return null;
+    }
+
     /// <summary>色だけのマテリアルを作る(台の天板・金色ライン等)</summary>
     private Material MakeMaterial(Color color)
     {
-        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
-        if (shader == null) shader = Shader.Find("Standard");
+        Shader shader = FindShader("Universal Render Pipeline/Lit", "Standard");
+        if (shader == null) return null;
         Material material = new Material(shader);
         if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
         if (material.HasProperty("_Color")) material.SetColor("_Color", color);
@@ -700,7 +715,8 @@ public class PodiumDisplay : MonoBehaviour
         box.transform.localPosition = localPosition;
         box.transform.localScale = size;
         Renderer r = box.GetComponent<Renderer>();
-        if (r != null) r.sharedMaterial = MakeMaterial(color);
+        Material material = MakeMaterial(color);
+        if (r != null && material != null) r.sharedMaterial = material;
         return box;
     }
 
@@ -854,8 +870,8 @@ public class PodiumDisplay : MonoBehaviour
         quad.transform.localScale = new Vector3(44f, 24f, 1f);
         spawned.Add(quad);
 
-        Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
-        if (shader == null) shader = Shader.Find("Unlit/Texture");
+        Shader shader = FindShader("Universal Render Pipeline/Unlit", "Unlit/Texture");
+        if (shader == null) { quad.SetActive(false); return; }
         Material material = new Material(shader);
         if (material.HasProperty("_Cull")) material.SetFloat("_Cull", 0f);   // 裏表どちらからでも見えるように
         spawnedMaterials.Add(material);
@@ -963,11 +979,13 @@ public class PodiumDisplay : MonoBehaviour
         shape.enabled = false;
 
         ParticleSystemRenderer renderer = go.GetComponent<ParticleSystemRenderer>();
-        Shader shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
-        Material material = new Material(shader);
-        spawnedMaterials.Add(material);
-        renderer.sharedMaterial = material;
+        Shader shader = FindShader("Universal Render Pipeline/Particles/Unlit", "Particles/Standard Unlit");
+        if (shader != null)
+        {
+            Material material = new Material(shader);
+            spawnedMaterials.Add(material);
+            renderer.sharedMaterial = material;
+        }
         renderer.renderMode = ParticleSystemRenderMode.Billboard;
 
         confetti.Play();
