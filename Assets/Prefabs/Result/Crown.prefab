@@ -54,7 +54,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: ceeb57e3a103f1844ab4789049af7e29, type: 2}
     - target: {fileID: 919132149155446097, guid: bbfefe9f4f46fe547924c8f88cb8c433, type: 3}
       propertyPath: m_Name
-      value: oukan
+      value: Crown
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
