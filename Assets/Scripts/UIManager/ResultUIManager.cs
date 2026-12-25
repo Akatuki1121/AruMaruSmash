@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -82,6 +83,8 @@ public class ResultUIManager : BaseUIManager
         if (headlineText != null)
         {
             headlineText.text = BuildHeadline(ranking, draw);
+            // 見出しは1位のアルマジロが着地してから出す(着地前に勝ち名乗りが出ると変なため)
+            headlineText.gameObject.SetActive(false);
         }
 
         foreach (MatchStats.Entry e in ranking)
@@ -99,6 +102,18 @@ public class ResultUIManager : BaseUIManager
         {
             podium.Show(ranking, playerTexts);
         }
+
+        if (headlineText != null)
+        {
+            float delay = podium != null ? podium.WinnerLandingDelay : 0f;
+            StartCoroutine(ShowHeadlineAfter(delay));
+        }
+    }
+
+    private IEnumerator ShowHeadlineAfter(float delay)
+    {
+        if (delay > 0f) yield return new WaitForSeconds(delay);
+        if (headlineText != null) headlineText.gameObject.SetActive(true);
     }
 
     private static string BuildHeadline(List<MatchStats.Entry> ranking, bool draw)
