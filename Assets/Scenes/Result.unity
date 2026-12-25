@@ -878,7 +878,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.08, g: 0.09, b: 0.14, a: 1}
+  m_BackGroundColor: {r: 0, g: 0, b: 0, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1138,7 +1138,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -1.4737787
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.z
@@ -1709,7 +1709,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -1.4737787
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2210,7 +2210,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -1.4737787
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.z
@@ -2947,7 +2947,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: -1.4737787
       objectReference: {fileID: 0}
     - target: {fileID: 8739190441444482074, guid: 5f9a7ebc3ba9e2144996eb380f666549, type: 3}
       propertyPath: m_LocalPosition.z
